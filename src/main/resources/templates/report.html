@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Отчёт', null)}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main class="container">
+<div th:replace="~{fragments :: flash}"></div>
+<h1>Отчёт по выданным заказам</h1>
+<form method="get" th:action="@{/report}" class="row card">
+    <label>С <input type="date" name="from" th:value="${from}"></label>
+    <label>По <input type="date" name="to" th:value="${to}"></label>
+    <button class="btn primary" type="submit">Показать</button>
+</form>
+<div class="flash err" th:if="${reportError != null}">
+    <span th:if="${storageDown}">Хранилище аналитики недоступно. Отчёт временно не строится, оперативная работа (касса, кухня, склад) не затронута. </span>
+    <span th:text="${reportError}"></span>
+</div>
+<div th:if="${stats != null}">
+    <div class="stats">
+        <div class="card"><div class="muted">Выдано заказов</div><div class="stat" th:text="${stats.ordersCount()}">0</div></div>
+        <div class="card"><div class="muted">Сумма выданных заказов</div><div class="stat" th:text="${@fmt.money(stats.totalAmount())}">0</div></div>
+    </div>
+    <h2>По дням</h2>
+    <table>
+        <thead><tr><th>Дата</th><th class="num">Заказов</th><th class="num">Сумма</th></tr></thead>
+        <tbody>
+        <tr th:each="d : ${stats.byDay()}">
+            <td th:text="${@fmt.date(d.day())}"></td>
+            <td class="num" th:text="${d.ordersCount()}"></td>
+            <td class="num" th:text="${@fmt.money(d.totalAmount())}"></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(stats.byDay())}"><td colspan="3" class="empty">За период выданных заказов нет</td></tr>
+        </tbody>
+    </table>
+</div>
+</main>
+</body>
+</html>

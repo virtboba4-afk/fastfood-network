@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Система', null)}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main class="container">
+<div th:replace="~{fragments :: flash}"></div>
+<h1>Система</h1>
+<p class="sub">Служебная страница для демонстрации.</p>
+
+<h2 style="margin-top:0">Очередь outbox</h2>
+<div class="card">
+    <dl class="kv">
+        <dt>В очереди</dt><dd th:text="${outbox.pending()}"></dd>
+        <dt>С ошибками доставки</dt><dd th:text="${outbox.failing()}"></dd>
+        <dt>Последняя ошибка</dt><dd th:text="${outbox.lastError() != null ? outbox.lastError() : '—'}"></dd>
+        <dt>Доставлено всего</dt><dd th:text="${outbox.processedTotal()}"></dd>
+        <dt>Самое старое недоставленное</dt><dd th:text="${@fmt.dt(outbox.oldestPendingAt())}"></dd>
+    </dl>
+    <div class="actions">
+        <form method="post" th:action="@{/system/relay}"><button class="btn primary" type="submit">Доставить сейчас</button></form>
+        <form method="post" th:action="@{/system/requeue}"><button class="btn" type="submit">Повторить доставку последних 5 сообщений</button></form>
+        <form method="post" th:action="@{/system/rebuild-analytics}"><button class="btn" type="submit">Очистить ClickHouse и перестроить отчёт</button></form>
+    </div>
+    <p class="muted">Повторная доставка не должна изменить отчёт.</p>
+</div>
+
+<h2>Имитация сбоев</h2>
+<div class="card">
+    <h3>ClickHouse: <span class="switch-state" th:classappend="${clickHouseDown} ? 'on' : 'off'" th:text="${clickHouseDown} ? 'сбой включён' : 'работает'"></span></h3>
+    <form method="post" th:action="@{/system/clickhouse-outage}" class="inline">
+        <input type="hidden" name="down" th:value="${!clickHouseDown}">
+        <button class="btn" th:classappend="${!clickHouseDown} ? 'danger'" type="submit" th:text="${clickHouseDown} ? 'Выключить имитацию сбоя' : 'Имитировать сбой ClickHouse'"></button>
+    </form>
+    <p class="muted">Касса и склад работают и без ClickHouse; отчёт догонит после восстановления.</p>
+</div>
+<div class="card">
+    <h3>Поставщик: <span class="switch-state" th:classappend="${supplierDown} ? 'on' : 'off'" th:text="${supplierDown} ? 'недоступен' : 'доступен'"></span></h3>
+    <form method="post" th:action="@{/system/supplier-outage}" class="inline">
+        <input type="hidden" name="down" th:value="${!supplierDown}">
+        <button class="btn" th:classappend="${!supplierDown} ? 'danger'" type="submit" th:text="${supplierDown} ? 'Поставщик снова доступен' : 'Имитировать недоступность поставщика'"></button>
+    </form>
+    <p class="muted">Заказ поставщику не отправится и останется черновиком.</p>
+</div>
+
+<h2>Часы ресторана</h2>
+<div class="card">
+    <p>Текущая дата ресторана: <b th:text="${restaurantDate}"></b>
+        <span class="shift" th:if="${shiftDays != 0}" th:text="'(сдвиг ' + (${shiftDays > 0} ? '+' : '') + ${shiftDays} + ' дн.)'"></span></p>
+    <div class="actions">
+        <form method="post" th:action="@{/system/shift-day}"><button class="btn" type="submit">Сдвинуть дату ресторана на +1 день</button></form>
+        <form method="post" th:action="@{/system/reset-date}"><button class="btn" type="submit">Сбросить дату</button></form>
+    </div>
+    <p class="muted">Нужно, чтобы показать списание просрочки.</p>
+</div>
+</main>
+</body>
+</html>

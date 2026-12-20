@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Продукт', null)}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main class="container">
+<div th:replace="~{fragments :: flash}"></div>
+<p><a th:href="@{/inventory}">← К складу</a></p>
+<h1 th:text="${item.productName()}">Продукт</h1>
+<p class="sub">
+    Пригодный остаток: <b th:text="${@fmt.qty(item.usableQuantity(today))} + ' ' + ${item.unit()}"></b> ·
+    учётный: <b th:text="${@fmt.qty(item.bookQuantity())} + ' ' + ${item.unit()}"></b> ·
+    критический уровень: <b th:text="${@fmt.qty(item.criticalLevel())} + ' ' + ${item.unit()}"></b> ·
+    версия запаса: <b th:text="${item.stockVersion()}"></b>
+    <span class="badge st-warn" th:if="${item.isBelowCriticalLevel(today)}">ниже критического</span>
+</p>
+
+<h2>Партии (порядок FEFO)</h2>
+<table>
+    <thead><tr><th>Ключ поступления</th><th class="num">Количество</th><th>Срок годности</th><th></th></tr></thead>
+    <tbody>
+    <tr th:each="b : ${item.activeBatches()}">
+        <td th:text="${b.receiptKey()}"></td>
+        <td class="num" th:text="${@fmt.qty(b.quantity())} + ' ' + ${item.unit()}"></td>
+        <td th:text="${@fmt.date(b.expiryDate())}"></td>
+        <td><span class="badge st-bad" th:if="${b.isExpiredOn(today)}">просрочена</span></td>
+    </tr>
+    <tr th:if="${#lists.isEmpty(item.activeBatches())}"><td colspan="4" class="empty">Партий с остатком нет</td></tr>
+    </tbody>
+</table>
+
+<h2>Операции</h2>
+<div class="card">
+    <h3>Расход</h3>
+    <form method="post" th:action="@{/inventory/{id}/consume(id=${item.productId()})}" class="row">
+        <label>Количество, <span th:text="${item.unit()}"></span> <input type="text" name="quantity" inputmode="decimal" value="1" size="8"></label>
+        <button class="btn primary" type="submit">Списать в расход</button>
+    </form>
+</div>
+<div class="card">
+    <h3>Списать просрочку</h3>
+    <form method="post" th:action="@{/inventory/{id}/write-off(id=${item.productId()})}" class="row">
+        <button class="btn" type="submit">Списать просроченные партии</button>
+    </form>
+</div>
+<div class="card">
+    <h3>Инвентаризация: зафиксировать подсчёт</h3>
+    <form method="post" th:action="@{/inventory/{id}/count(id=${item.productId()})}" class="row">
+        <label>Фактическое количество, <span th:text="${item.unit()}"></span> <input type="text" name="counted" inputmode="decimal" size="8"></label>
+        <button class="btn" type="submit">Зафиксировать подсчёт</button>
+    </form>
+</div>
+<div class="card" th:if="${pending != null}">
+    <h3>Подсчёт ждёт корректировки</h3>
+    <dl class="kv">
+        <dt>Насчитано</dt><dd th:text="${@fmt.qty(pending.countedQuantity())} + ' ' + ${item.unit()}"></dd>
+        <dt>По учёту на момент подсчёта</dt><dd th:text="${@fmt.qty(pending.bookQuantityAtCount())} + ' ' + ${item.unit()}"></dd>
+        <dt>Время подсчёта</dt><dd th:text="${@fmt.dt(pending.countedAt())}"></dd>
+        <dt>Версия запаса при подсчёте</dt><dd th:text="${pending.stockVersionAtCount()}"></dd>
+        <dt>Текущая версия запаса</dt>
+        <dd><b th:text="${item.stockVersion()}"></b>
+            <span class="badge st-bad" th:if="${item.stockVersion() != pending.stockVersionAtCount()}">после подсчёта были движения — корректировка будет отклонена</span></dd>
+    </dl>
+    <form method="post" th:action="@{/inventory/{id}/adjust(id=${item.productId()})}" class="row" style="margin-top:12px">
+        <label>Срок годности излишка (если насчитано больше) <input type="date" name="surplusExpiry"></label>
+        <button class="btn primary" type="submit">Скорректировать остаток</button>
+    </form>
+</div>
+</main>
+</body>
+</html>

@@ -1,0 +1,15 @@
+target/
+.idea/
+*.iml
+.vscode/
+*.log
+~$*
+
+# черновики и служебные материалы
+docs/archive/
+docs/assignment.txt
+docs/Подготовка_к_защите_для_ИИ.md
+docs/Пояснительная_записка.*
+docs/Курсовая_работа_FastFood.docx
+docs/Курсовая_работа_FastFood_v2.*
+docs/Курсовая_работа_FastFood_v3.*

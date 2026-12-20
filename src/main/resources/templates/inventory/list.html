@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Склад', null)}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main class="container">
+<div th:replace="~{fragments :: flash}"></div>
+<h1>Склад</h1>
+<p class="sub">Остатки продуктов по партиям.</p>
+<form th:action="@{/inventory/write-off-all}" method="post" class="actions"><button class="btn" type="submit">Списать просрочку по складу</button></form>
+<table>
+    <thead><tr><th>Продукт</th><th class="num">Пригодный остаток</th><th class="num">Учётный остаток</th><th class="num">Критический уровень</th><th class="num">Версия запаса</th><th>Состояние</th><th></th></tr></thead>
+    <tbody>
+    <tr th:each="s : ${items}" th:classappend="${s.isBelowCriticalLevel(today)} ? 'low'">
+        <td><a th:href="@{/inventory/{id}(id=${s.productId()})}" th:text="${s.productName()}"></a></td>
+        <td class="num" th:text="${@fmt.qty(s.usableQuantity(today))} + ' ' + ${s.unit()}"></td>
+        <td class="num" th:text="${@fmt.qty(s.bookQuantity())} + ' ' + ${s.unit()}"></td>
+        <td class="num" th:text="${@fmt.qty(s.criticalLevel())} + ' ' + ${s.unit()}"></td>
+        <td class="num" th:text="${s.stockVersion()}"></td>
+        <td>
+            <span class="badge st-warn" th:if="${s.isBelowCriticalLevel(today)}">ниже критического</span>
+            <span class="badge st-PLACED" th:if="${s.pendingCount().isPresent()}">есть подсчёт</span>
+        </td>
+        <td><a class="btn small" th:href="@{/inventory/{id}(id=${s.productId()})}">Партии</a></td>
+    </tr>
+    </tbody>
+</table>
+</main>
+</body>
+</html>

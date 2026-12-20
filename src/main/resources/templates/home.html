@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Главная', null)}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main class="container">
+<div th:replace="~{fragments :: flash}"></div>
+<h1>FastFood Network</h1>
+<p class="sub">Заказы посетителей, кухня, склад, закупки и отчёт.</p>
+<div class="grid">
+    <a class="tile" th:href="@{/orders}"><div class="role">Кассир</div><div class="t">Касса</div><div class="d">Новые заказы, выдача и отмена</div></a>
+    <a class="tile" th:href="@{/kitchen}"><div class="role">Повар</div><div class="t">Кухонная доска</div><div class="d">Очередь заказов и отметка готовности</div></a>
+    <a class="tile" th:href="@{/inventory}"><div class="role">Кладовщик</div><div class="t">Склад</div><div class="d">Остатки, расход, просрочка, инвентаризация</div></a>
+    <a class="tile" th:href="@{/deliveries}"><div class="role">Кладовщик</div><div class="t">Поставки</div><div class="d">Приёмка и возврат поставок</div></a>
+    <a class="tile" th:href="@{/purchasing}"><div class="role">Менеджер</div><div class="t">Закупки</div><div class="d">Заказы поставщикам</div></a>
+    <a class="tile" th:href="@{/report}"><div class="role">Менеджер</div><div class="t">Отчёт</div><div class="d">Выданные заказы за период</div></a>
+    <a class="tile" th:href="@{/system}"><div class="role">Демонстрация</div><div class="t">Система</div><div class="d">Сбои, повторы, дата ресторана</div></a>
+</div>
+</main>
+</body>
+</html>

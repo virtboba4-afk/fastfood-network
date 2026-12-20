@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Закупки', null)}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main class="container">
+<div th:replace="~{fragments :: flash}"></div>
+<h1>Закупки</h1>
+
+<h2 style="margin-top:0">Потребность в пополнении</h2>
+<table>
+    <thead><tr><th>Продукт</th><th class="num">Пригодный / критический</th><th>С какого времени</th><th>Заказать</th><th></th></tr></thead>
+    <tbody>
+    <tr th:each="n : ${needs}">
+        <td th:text="${n.productName()}"></td>
+        <td class="num" th:text="${@fmt.qty(n.usableQuantity())} + ' / ' + ${@fmt.qty(n.criticalLevel())} + ' ' + ${n.unit()}"></td>
+        <td th:text="${@fmt.dt(n.raisedAt())}"></td>
+        <td>
+            <form method="post" th:action="@{/purchasing/needs/order}" class="row" th:if="${!#lists.isEmpty(n.supplierIds())}">
+                <input type="hidden" name="productId" th:value="${n.productId()}">
+                <select name="supplierId"><option th:each="sid : ${n.supplierIds()}" th:value="${sid}" th:text="${supplierNames.getOrDefault(sid, sid)}"></option></select>
+                <input type="text" name="quantity" inputmode="decimal" value="10" size="6" th:attr="aria-label='Количество, ' + ${n.unit()}">
+                <span class="muted" th:text="${n.unit()}"></span>
+                <button class="btn primary small" type="submit">Создать заказ поставщику</button>
+            </form>
+            <span class="muted" th:if="${#lists.isEmpty(n.supplierIds())}">нет поставщиков</span>
+        </td>
+        <td>
+            <form method="post" th:action="@{/purchasing/needs/dismiss}">
+                <input type="hidden" name="productId" th:value="${n.productId()}">
+                <button class="btn small" type="submit">Отложить</button>
+            </form>
+        </td>
+    </tr>
+    <tr th:if="${#lists.isEmpty(needs)}"><td colspan="5" class="empty">Открытой потребности нет</td></tr>
+    </tbody>
+</table>
+
+<h2>Заказы поставщикам</h2>
+<form method="post" th:action="@{/purchasing/orders}" class="row" style="margin-bottom:12px">
+    <label>Поставщик <select name="supplierId"><option th:each="s : ${suppliers}" th:value="${s.id()}" th:text="${s.name()}"></option></select></label>
+    <button class="btn primary" type="submit">Создать заказ поставщику</button>
+</form>
+<table>
+    <thead><tr><th>№</th><th>Поставщик</th><th>Статус</th><th class="num">Строк</th><th>Создан</th><th></th></tr></thead>
+    <tbody>
+    <tr th:each="o : ${orders}">
+        <td><a th:href="@{/purchasing/orders/{id}(id=${o.id()})}" th:text="'№' + ${o.id()}"></a></td>
+        <td th:text="${supplierNames.getOrDefault(o.supplierId(), o.supplierId())}"></td>
+        <td><span class="badge" th:classappend="'st-' + ${o.status()}" th:text="${o.status().title()}"></span></td>
+        <td class="num" th:text="${#lists.size(o.lines())}"></td>
+        <td th:text="${@fmt.dt(o.createdAt())}"></td>
+        <td><a class="btn small" th:href="@{/purchasing/orders/{id}(id=${o.id()})}">Открыть</a></td>
+    </tr>
+    <tr th:if="${#lists.isEmpty(orders)}"><td colspan="6" class="empty">Заказов поставщикам пока нет</td></tr>
+    </tbody>
+</table>
+</main>
+</body>
+</html>

@@ -1,0 +1,31 @@
+server:
+  port: 8095
+
+spring:
+  application:
+    name: fastfood-network
+  datasource:
+    url: jdbc:postgresql://localhost:5440/fastfood
+    username: fastfood
+    password: fastfood
+  flyway:
+    locations: classpath:db/migration
+  thymeleaf:
+    cache: false
+  mvc:
+    format:
+      date: iso
+      date-time: iso
+
+fastfood:
+  restaurant:
+    # Часовой пояс ресторана: по нему определяются сроки годности и период отчёта
+    zone: Europe/Moscow
+  clickhouse:
+    url: jdbc:clickhouse://localhost:8130/fastfood_analytics
+    username: fastfood
+    password: fastfood
+  outbox:
+    # Как часто фоновый обработчик переносит события из outbox в ClickHouse
+    poll-interval-ms: 2000
+    batch-size: 100

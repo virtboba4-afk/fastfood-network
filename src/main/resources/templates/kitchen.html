@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Кухня', 10)}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main class="container">
+<div th:replace="~{fragments :: flash}"></div>
+<h1>Кухонная доска</h1>
+<div class="cols">
+    <div class="col">
+        <h2>Передан на кухню <span class="badge st-PLACED" th:text="${#lists.size(placed)}">0</span></h2>
+        <div class="order-card" th:each="o : ${placed}">
+            <div><a th:href="@{/orders/{id}(id=${o.id()})}"><b th:text="'Заказ №' + ${o.id()}"></b></a>
+                <span class="muted" th:text="${@fmt.dt(o.createdAt())}"></span></div>
+            <ul><li th:each="l : ${o.lines()}"><span th:text="${l.name()} + ' × ' + ${l.quantity()}"></span></li></ul>
+            <form method="post" th:action="@{/kitchen/{id}/start(id=${o.id()})}"><button class="btn primary small" type="submit">Начать приготовление</button></form>
+        </div>
+        <div class="empty" th:if="${#lists.isEmpty(placed)}">Пусто</div>
+    </div>
+    <div class="col">
+        <h2>Готовится <span class="badge st-COOKING" th:text="${#lists.size(cooking)}">0</span></h2>
+        <div class="order-card" th:each="o : ${cooking}">
+            <div><a th:href="@{/orders/{id}(id=${o.id()})}"><b th:text="'Заказ №' + ${o.id()}"></b></a></div>
+            <ul>
+                <li th:each="l : ${o.lines()}">
+                    <span th:text="${l.name()} + ' × ' + ${l.quantity()}"></span>
+                    <span th:if="${l.ready()}" class="done">готово</span>
+                    <form th:unless="${l.ready()}" class="inline" method="post" th:action="@{/kitchen/{id}/lines/{n}/prepared(id=${o.id()},n=${l.lineNo()})}">
+                        <button class="btn small" type="submit">Готово</button></form>
+                </li>
+            </ul>
+        </div>
+        <div class="empty" th:if="${#lists.isEmpty(cooking)}">Пусто</div>
+    </div>
+    <div class="col">
+        <h2>Готов к выдаче <span class="badge st-READY" th:text="${#lists.size(ready)}">0</span></h2>
+        <div class="order-card" th:each="o : ${ready}">
+            <div><a th:href="@{/orders/{id}(id=${o.id()})}"><b th:text="'Заказ №' + ${o.id()}"></b></a></div>
+            <ul><li th:each="l : ${o.lines()}"><span th:text="${l.name()} + ' × ' + ${l.quantity()}"></span></li></ul>
+            <span class="done">ждёт выдачи</span> · <a th:href="@{/orders/{id}(id=${o.id()})}">открыть заказ</a>
+        </div>
+        <div class="empty" th:if="${#lists.isEmpty(ready)}">Пусто</div>
+    </div>
+</div>
+</main>
+</body>
+</html>

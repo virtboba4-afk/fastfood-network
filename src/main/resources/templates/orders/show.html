@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Заказ', null)}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main class="container">
+<div th:replace="~{fragments :: flash}"></div>
+<p><a th:href="@{/orders}">← К списку заказов</a></p>
+<h1>Заказ №<span th:text="${order.id()}">101</span>
+    <span class="badge" th:classappend="'st-' + ${order.status()}" th:text="${order.status().title()}"></span></h1>
+<p class="sub">Создан <span th:text="${@fmt.dt(order.createdAt())}"></span></p>
+
+<table>
+    <thead><tr><th>№</th><th>Блюдо</th><th class="num">Цена</th><th class="num">Кол-во</th><th class="num">Сумма</th><th>Готовность</th><th th:if="${isDraft}"></th></tr></thead>
+    <tbody>
+    <tr th:each="l : ${order.lines()}">
+        <td th:text="${l.lineNo()}">1</td>
+        <td th:text="${l.name()}">Чизбургер</td>
+        <td class="num" th:text="${@fmt.money(l.unitPrice())}"></td>
+        <td class="num" th:text="${l.quantity()}"></td>
+        <td class="num" th:text="${@fmt.money(l.total())}"></td>
+        <td><span th:if="${l.ready()}" class="done">готово</span><span th:unless="${l.ready()}" class="muted">—</span></td>
+        <td th:if="${isDraft}">
+            <form class="inline" method="post" th:action="@{/orders/{id}/items/{n}/quantity(id=${order.id()},n=${l.lineNo()})}">
+                <input type="number" name="quantity" min="1" th:value="${l.quantity()}">
+                <button class="btn small" type="submit">Изменить</button>
+            </form>
+            <form class="inline" method="post" th:action="@{/orders/{id}/items/{n}/remove(id=${order.id()},n=${l.lineNo()})}">
+                <button class="btn small danger" type="submit">Удалить</button>
+            </form>
+        </td>
+    </tr>
+    <tr th:if="${#lists.isEmpty(order.lines())}"><td colspan="7" class="empty">Позиций нет</td></tr>
+    <tr class="total"><td colspan="4">Итого</td><td class="num" th:text="${@fmt.money(order.total())}"></td><td colspan="2"></td></tr>
+    </tbody>
+</table>
+
+<div class="card" th:if="${isDraft}" style="margin-top:16px">
+    <h3>Добавить блюдо</h3>
+    <form method="post" th:action="@{/orders/{id}/items(id=${order.id()})}" class="row">
+        <label>Блюдо
+            <select name="menuItemId">
+                <option th:each="m : ${menu}" th:value="${m.menuItemId()}" th:text="${m.name()} + ' — ' + ${@fmt.money(m.price())}"></option>
+            </select></label>
+        <label>Количество <input type="number" name="quantity" min="1" value="1"></label>
+        <button class="btn primary" type="submit">Добавить</button>
+    </form>
+</div>
+
+<div class="actions">
+    <form method="post" th:action="@{/orders/{id}/place(id=${order.id()})}" th:if="${isDraft}"><button class="btn primary" type="submit">Передать на кухню</button></form>
+    <form method="post" th:action="@{/orders/{id}/complete(id=${order.id()})}" th:if="${canComplete}"><button class="btn primary" type="submit">Выдать</button></form>
+    <form method="post" th:action="@{/orders/{id}/cancel(id=${order.id()})}" th:if="${canCancel}"><button class="btn danger" type="submit">Отменить</button></form>
+</div>
+
+<h2>История состояний</h2>
+<table>
+    <thead><tr><th>Состояние</th><th>Когда</th></tr></thead>
+    <tbody>
+    <tr th:each="h : ${order.history()}">
+        <td><span class="badge" th:classappend="'st-' + ${h.status()}" th:text="${h.status().title()}"></span></td>
+        <td th:text="${@fmt.dt(h.at())}"></td>
+    </tr>
+    </tbody>
+</table>
+</main>
+</body>
+</html>

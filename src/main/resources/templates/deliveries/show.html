@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Поставка', null)}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main class="container">
+<div th:replace="~{fragments :: flash}"></div>
+<p><a th:href="@{/deliveries}">← К поставкам</a></p>
+<h1>Поставка №<span th:text="${delivery.id()}"></span>
+    <span class="badge" th:classappend="'st-' + ${delivery.status()}" th:text="${delivery.status().title()}"></span></h1>
+<p class="sub">Поставщик: <b th:text="${supplierName}"></b> · заказ поставщику
+    <a th:href="@{/purchasing/orders/{id}(id=${delivery.supplyOrderId()})}" th:text="'№' + ${delivery.supplyOrderId()}"></a>
+    · создана <span th:text="${@fmt.dt(delivery.createdAt())}"></span>
+    <span th:if="${delivery.note() != null and !#strings.isEmpty(delivery.note())}"> · примечание: <b th:text="${delivery.note()}"></b></span></p>
+
+
+<form method="post" th:action="@{/deliveries/{id}/check(id=${delivery.id()})}" th:object="${delivery}">
+<table>
+    <thead><tr><th>№</th><th>Продукт</th><th class="num">Количество</th><th>Срок годности</th></tr></thead>
+    <tbody>
+    <tr th:each="l : ${delivery.lines()}">
+        <td th:text="${l.lineNo()}"></td>
+        <td th:text="${l.productName()}"></td>
+        <td class="num" th:text="${@fmt.qty(l.quantity())} + ' ' + ${l.unit()}"></td>
+        <td>
+            <span th:if="${delivery.status().name() != 'ARRIVED'}" th:text="${@fmt.date(l.expiryDate())}"></span>
+            <input th:if="${delivery.status().name() == 'ARRIVED'}" type="date" th:name="'expiry_' + ${l.lineNo()}">
+        </td>
+    </tr>
+    </tbody>
+</table>
+<div class="card" th:if="${delivery.status().name() == 'ARRIVED'}" style="margin-top:16px">
+    <h3>Проверка продукции</h3>
+    <div class="row">
+        <label style="flex-direction:row;gap:6px;align-items:center"><input type="radio" name="passed" value="true" checked> Продукция годна</label>
+        <label style="flex-direction:row;gap:6px;align-items:center"><input type="radio" name="passed" value="false"> Выявлено несоответствие</label>
+        <label>Примечание <input type="text" name="note" size="40"></label>
+        <button class="btn primary" type="submit">Записать результат проверки</button>
+    </div>
+</div>
+</form>
+
+<div class="actions">
+    <form method="post" th:action="@{/deliveries/{id}/dispatch(id=${delivery.id()})}" th:if="${delivery.status().name() == 'EXPECTED'}"><button class="btn primary" type="submit">Зарегистрировать отгрузку</button></form>
+    <form method="post" th:action="@{/deliveries/{id}/arrive(id=${delivery.id()})}" th:if="${delivery.status().name() == 'DISPATCHED'}"><button class="btn primary" type="submit">Зарегистрировать прибытие</button></form>
+    <form method="post" th:action="@{/deliveries/{id}/accept(id=${delivery.id()})}" th:if="${delivery.status().name() == 'CHECKED'}"><button class="btn primary" type="submit">Принять поставку</button></form>
+    <form method="post" th:action="@{/deliveries/{id}/return(id=${delivery.id()})}" th:if="${delivery.status().name() == 'RETURN_REQUESTED'}"><button class="btn primary" type="submit">Подтвердить возврат</button></form>
+</div>
+<div class="card" th:if="${delivery.status().name() == 'CHECKED'}">
+    <h3>Отклонить поставку</h3>
+    <form method="post" th:action="@{/deliveries/{id}/reject(id=${delivery.id()})}" class="row">
+        <label>Причина <input type="text" name="reason" size="40" required></label>
+        <button class="btn danger" type="submit">Отклонить</button>
+    </form>
+</div>
+</main>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title, refresh)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="refresh" th:if="${refresh != null}" th:content="${refresh}">
+    <title th:text="${title} + ' — FastFood Network'">FastFood Network</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header class="topbar" th:fragment="header">
+    <div class="inner">
+        <a class="brand" th:href="@{/}">FastFood Network</a>
+        <nav>
+            <a th:href="@{/orders}" th:classappend="${#strings.startsWith(currentPath,'/orders')} ? 'active'">Касса</a>
+            <a th:href="@{/kitchen}" th:classappend="${#strings.startsWith(currentPath,'/kitchen')} ? 'active'">Кухня</a>
+            <a th:href="@{/inventory}" th:classappend="${#strings.startsWith(currentPath,'/inventory')} ? 'active'">Склад</a>
+            <a th:href="@{/purchasing}" th:classappend="${#strings.startsWith(currentPath,'/purchasing')} ? 'active'">Закупки</a>
+            <a th:href="@{/deliveries}" th:classappend="${#strings.startsWith(currentPath,'/deliveries')} ? 'active'">Поставки</a>
+            <a th:href="@{/report}" th:classappend="${#strings.startsWith(currentPath,'/report')} ? 'active'">Отчёт</a>
+            <a th:href="@{/system}" th:classappend="${#strings.startsWith(currentPath,'/system')} ? 'active'">Система</a>
+        </nav>
+        <span class="date">Дата ресторана: <b th:text="${restaurantDate}">01.01.2026</b>
+            <span class="shift" th:if="${shiftDays != 0}" th:text="'(сдвиг ' + (${shiftDays > 0} ? '+' : '') + ${shiftDays} + ' дн.)'"></span></span>
+    </div>
+</header>
+<div th:fragment="flash">
+    <div class="flash err" th:if="${flashError != null}" th:text="${flashError}"></div>
+    <div class="flash ok" th:if="${flashOk != null}" th:text="${flashOk}"></div>
+</div>
+</body>
+</html>

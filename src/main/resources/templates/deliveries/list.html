@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Поставки', null)}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main class="container">
+<div th:replace="~{fragments :: flash}"></div>
+<h1>Поставки</h1>
+<p class="sub">Приёмка продукции от поставщиков.</p>
+<table>
+    <thead><tr><th>№</th><th>Заказ поставщику</th><th>Поставщик</th><th>Статус</th><th>Создана</th><th></th></tr></thead>
+    <tbody>
+    <tr th:each="d : ${deliveries}">
+        <td><a th:href="@{/deliveries/{id}(id=${d.id()})}" th:text="'№' + ${d.id()}"></a></td>
+        <td><a th:href="@{/purchasing/orders/{id}(id=${d.supplyOrderId()})}" th:text="'№' + ${d.supplyOrderId()}"></a></td>
+        <td th:text="${supplierNames.getOrDefault(d.supplierId(), d.supplierId())}"></td>
+        <td><span class="badge" th:classappend="'st-' + ${d.status()}" th:text="${d.status().title()}"></span></td>
+        <td th:text="${@fmt.dt(d.createdAt())}"></td>
+        <td><a class="btn small" th:href="@{/deliveries/{id}(id=${d.id()})}">Открыть</a></td>
+    </tr>
+    <tr th:if="${#lists.isEmpty(deliveries)}"><td colspan="6" class="empty">Поставок пока нет</td></tr>
+    </tbody>
+</table>
+</main>
+</body>
+</html>

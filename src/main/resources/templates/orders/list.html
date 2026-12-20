@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Касса', null)}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main class="container">
+<div th:replace="~{fragments :: flash}"></div>
+<h1>Касса</h1>
+<p class="sub">Последние заказы посетителей.</p>
+<form th:action="@{/orders}" method="post" class="actions"><button class="btn primary" type="submit">Новый заказ</button></form>
+<table>
+    <thead><tr><th>№</th><th>Статус</th><th class="num">Сумма</th><th class="num">Позиций</th><th>Создан</th><th></th></tr></thead>
+    <tbody>
+    <tr th:each="o : ${orders}">
+        <td><a th:href="@{/orders/{id}(id=${o.id()})}" th:text="'№' + ${o.id()}">№101</a></td>
+        <td><span class="badge" th:classappend="'st-' + ${o.status()}" th:text="${o.status().title()}"></span></td>
+        <td class="num" th:text="${@fmt.money(o.total())}"></td>
+        <td class="num" th:text="${o.itemsCount()}"></td>
+        <td th:text="${@fmt.dt(o.createdAt())}"></td>
+        <td><a class="btn small" th:href="@{/orders/{id}(id=${o.id()})}">Открыть</a></td>
+    </tr>
+    <tr th:if="${#lists.isEmpty(orders)}"><td colspan="6" class="empty">Заказов пока нет</td></tr>
+    </tbody>
+</table>
+</main>
+</body>
+</html>
